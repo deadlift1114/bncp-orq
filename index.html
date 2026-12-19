@@ -124,8 +124,8 @@ button{cursor:pointer}
 .g-tcn .av{background:var(--tcn)}.g-loc .av{background:var(--loc)}
 .av img{width:100%;height:100%;object-fit:cover}
 .nm{min-width:0;flex:1}
-.nm b{display:block;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
-.nm span{display:block;font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.nm b{display:block;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
 .c{font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 7px;background:#eef2f8;color:var(--navy);white-space:nowrap}
 .c.han{background:#e4ecf8;color:var(--han)}.c.tcn{background:#ffeadb;color:#b84d0a}.c.loc{background:#dcf3ee;color:#0b6f5f}
@@ -372,17 +372,18 @@ function ddBadge(s){
   return `<span class="dd ${d<=CONFIG.expireWarnDays?'w':''}">D-${d}</span>`;
 }
 const num = v => (v===''||v==null||isNaN(Number(v)))?0:Number(v);
+const r2 = n => Math.round(n*100)/100;
 function calc(m){
-  const health=num(m.healthPre)+num(m.healthPost);
-  const skill=num(m.skillCareer)+num(m.skillTheory)+num(m.skillPractice)+num(m.skillSafety);
-  const comm=num(m.commResp)+num(m.commLead)+num(m.commComm);
-  const adj=num(m.bonus)-Math.abs(num(m.penalty));
-  const total=Math.max(0,Math.min(100,Math.round((health+skill+comm+adj)*100)/100));
+  const health=r2(num(m.healthPre)+num(m.healthPost));
+  const skill=r2(num(m.skillCareer)+num(m.skillTheory)+num(m.skillPractice)+num(m.skillSafety));
+  const comm=r2(num(m.commResp)+num(m.commLead)+num(m.commComm));
+  const adj=r2(num(m.bonus)-Math.abs(num(m.penalty)));
+  const total=Math.max(0,Math.min(100,r2(health+skill+comm+adj)));
   return {health,skill,comm,adj,total,grade:total>=90?'A':total>=80?'B':total>=75?'C':'D'};
 }
 
 /* ------------------------------ DEMO 백엔드 ------------------------------ */
-const PUBLIC_FIELDS=['id','name','group','part','rank','position','task','phone'];
+const PUBLIC_FIELDS=['id','name','group','part','rank','position','task','phone','photo'];
 let DEMO_DB=null, DEMO_TOKEN=null;
 function buildDemo(){
   const t=todayUTC(), D=n=>ymd(t+n*864e5);
@@ -558,15 +559,15 @@ function initials(n){ const w=String(n||'?').trim().split(/\s+/); return (w.leng
 
 function mcard(m,lead){
   const adm=S.admin;
-  const av=adm&&m.photo?`<img alt="" src="${esc(m.photo)}">`:esc(initials(m.name));
+  const av=m.photo?`<img alt="" src="${esc(m.photo)}">`:esc(initials(m.name));
   const d=adm?dday(m.contractEnd):null;
   const badge=adm&&d!==null&&d<=CONFIG.expireWarnDays?ddBadge(m.contractEnd):'';
   const tag=adm?`role="button" tabindex="0" data-id="${esc(m.id)}" aria-label="${esc(m.name)} 상세 열기"`:'';
   return `<article class="mc g-${gcls(m.group)}${adm?' adm':''}${lead?' lead':''}" ${tag}>
     <div class="mr"><div class="av">${av}</div>
-      <div class="nm"><b>${esc(m.name)}</b><span>${esc(m.position||'')}</span></div>${badge}</div>
+      <div class="nm"><b>${esc(m.name)}</b><span>${esc(m.position||'')}</span></div></div>
     <div class="chips"><span class="c ${gcls(m.group)}">${esc(m.group)}</span>
-      <span class="c rk${m.rank==='반장'?' fm':''}">${esc(m.rank)}</span>${m.part&&lead?`<span class="c">${esc(m.part)}</span>`:''}</div>
+      <span class="c rk${m.rank==='반장'?' fm':''}">${esc(m.rank)}</span>${m.part&&lead?`<span class="c">${esc(m.part)}</span>`:''}${badge}</div>
     ${m.task?`<div class="task" title="${esc(m.task)}">${esc(m.task)}</div>`:''}
     ${m.phone?`<a class="tel" href="tel:${esc(String(m.phone).replace(/[^\d+]/g,''))}">📞 ${esc(m.phone)}</a>`:''}
   </article>`;
@@ -589,6 +590,18 @@ function renderOrg(){
   const unassigned=list.filter(m=>!m.part&&!isTop(m));
   if(unassigned.length) h+=`<h3 class="org-title" style="margin-top:22px"><i></i>공종 미지정</h3><div class="tier1">${unassigned.map(m=>mcard(m)).join('')}</div>`;
   $('#orgBody').innerHTML=h;
+  fitCardText();
+}
+function fitCardText(){
+  $$('#orgBody .nm b, #orgBody .nm span').forEach(el=>{
+    el.style.fontSize='';
+    let fs=parseFloat(getComputedStyle(el).fontSize);
+    const minFs=el.tagName==='B'?9.5:8.5;
+    while(el.scrollWidth>el.clientWidth+1 && fs>minFs){
+      fs=Math.max(minFs,fs-0.5);
+      el.style.fontSize=fs+'px';
+    }
+  });
 }
 function renderCount(){
   const n=S.members.filter(matches).length;
