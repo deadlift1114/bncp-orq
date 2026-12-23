@@ -21,14 +21,17 @@ button{cursor:pointer}
 .wrap{max-width:1280px;margin:0 auto;padding:0 16px}
 
 /* header */
-.top{background:var(--navy);color:#fff}
+/* header — 한화 오렌지 배너 (본문 컨테이너 폭, 100vw 풀-블리드 아님) */
+.top{position:relative;overflow:hidden;max-width:1280px;width:calc(100% - 32px);margin:14px auto 0;background:linear-gradient(120deg,#f37321 0%,#e06116 58%,#bd470b 100%);color:#fff;border-radius:16px;box-shadow:0 10px 28px rgba(190,72,10,.20)}
+.top::after{content:"";position:absolute;right:-90px;top:-130px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 70%);pointer-events:none}
+.top>*{position:relative;z-index:1}
 .top .wrap{display:flex;align-items:center;gap:12px;min-height:56px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
 .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:200px}
-.brand i{width:10px;height:34px;background:var(--orange);border-radius:3px;flex:none}
-.brand b{display:block;font-size:16px;letter-spacing:.2px}
-.brand span{display:block;font-size:12px;opacity:.75}
-.tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:#ffffff22;border:1px solid #ffffff44}
-.tag.demo{background:var(--orange);border-color:var(--orange)}
+.brand i{width:10px;height:34px;background:rgba(255,255,255,.92);border-radius:3px;flex:none}
+.brand b{display:block;font-size:16px;letter-spacing:.2px;text-shadow:0 1px 2px rgba(120,40,0,.16)}
+.brand span{display:block;font-size:12px;opacity:.9}
+.tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff}
+.tag.demo{background:#fff;border-color:#fff;color:#a8450c}
 .btn{border:1px solid var(--border);background:#fff;border-radius:8px;padding:7px 13px;font-weight:600;font-size:13px;color:var(--navy);transition:.15s;white-space:nowrap}
 .btn:hover{border-color:var(--navy);background:#f0f4fb}
 .btn.pri{background:var(--orange);border-color:var(--orange);color:#fff}
@@ -37,8 +40,8 @@ button{cursor:pointer}
 .btn.navy:hover{background:var(--navy2)}
 .btn.danger{color:var(--bad);border-color:#f0c3c9}
 .btn.danger:hover{background:#fdeef0;border-color:var(--bad)}
-.btn.ghost{background:#ffffff14;color:#fff;border-color:#ffffff55}
-.btn.ghost:hover{background:#ffffff2a}
+.btn.ghost{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)}
+.btn.ghost:hover{background:rgba(255,255,255,.24);border-color:rgba(255,255,255,.55)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 
 /* hero */
@@ -155,6 +158,7 @@ button{cursor:pointer}
 }
 @media (max-width:719px){
   .wrap{padding:0 12px}
+  .top{margin:10px 10px 0;width:auto;border-radius:14px}
   .parts{grid-template-columns:minmax(0,1fr)}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kpi.k1{order:1}.kpi.k4{order:2}.kpi.k2{order:3;grid-column:span 2}.kpi.k3{order:4;grid-column:span 2}
